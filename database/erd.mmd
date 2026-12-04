@@ -1,0 +1,27 @@
+erDiagram
+    USERS ||--o{ USER_ROLES : has
+    ROLES ||--o{ USER_ROLES : assigned
+    USERS ||--o| STUDENTS : profile
+    USERS ||--o| INSTRUCTORS : profile
+    DEPARTMENTS ||--o{ PROGRAMS : owns
+    DEPARTMENTS ||--o{ COURSES : offers
+    DEPARTMENTS ||--o{ INSTRUCTORS : employs
+    PROGRAMS ||--o{ STUDENTS : enrolls
+    PROGRAMS ||--o{ PROGRAM_COURSES : curriculum
+    COURSES ||--o{ PROGRAM_COURSES : included
+    COURSES ||--o{ COURSE_PREREQUISITES : requires
+    COURSES ||--o{ COURSE_SECTIONS : scheduled
+    ACADEMIC_TERMS ||--o{ COURSE_SECTIONS : contains
+    INSTRUCTORS ||--o{ COURSE_SECTIONS : teaches
+    COURSE_SECTIONS ||--o{ SECTION_MEETINGS : meets
+    STUDENTS ||--o{ ENROLLMENTS : registers
+    COURSE_SECTIONS ||--o{ ENROLLMENTS : receives
+    COURSE_SECTIONS ||--o{ ASSESSMENTS : evaluates
+    ENROLLMENTS ||--o{ GRADES : earns
+    ASSESSMENTS ||--o{ GRADES : defines
+    COURSE_SECTIONS ||--o{ ATTENDANCE_SESSIONS : has
+    ATTENDANCE_SESSIONS ||--o{ ATTENDANCE_RECORDS : records
+    STUDENTS ||--o{ ATTENDANCE_RECORDS : attends
+    STUDENTS ||--o{ ENROLLMENT_REQUESTS : submits
+    COURSE_SECTIONS ||--o{ ENROLLMENT_REQUESTS : requested
+    USERS ||--o{ AUDIT_LOGS : performs
