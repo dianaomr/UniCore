@@ -1,0 +1,23 @@
+
+from app.models.enums import EnrollmentStatus
+from app.schemas.base import BaseSchema
+from pydantic import Field
+
+class EnrollmentCreate(BaseSchema):
+    student_id: int
+    section_id: int
+
+
+class EnrollmentUpdate(BaseSchema):
+    status: EnrollmentStatus | None = None
+    final_score: float | None = Field(default=None, ge=0, le=100)
+    letter_grade: str | None = None
+
+
+class EnrollmentResponse(BaseSchema):
+    id: int
+    student_id: int
+    section_id: int
+    status: EnrollmentStatus
+    final_score: float | None
+    letter_grade: str | None
