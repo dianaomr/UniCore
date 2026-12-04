@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     environment: str = "development"
     debug: bool = True
-
+    cors_origins: list[str] = ["http://localhost:3000"]
     database_path: str = str(
         BACKEND_DIR.parent / "database" / "UniCore.db"
     )
@@ -26,7 +26,6 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
-
 
 @lru_cache
 def get_settings() -> Settings:
