@@ -107,3 +107,17 @@ class EnrollmentRepository(BaseRepository):
             LIMIT 1
         """
         return self.fetch_one(query, (student_id, section_id))
+
+    def count_enrolled_by_section(
+        self,
+        section_id: int,
+    ) -> int:
+        query = """
+            SELECT COUNT(*) AS enrolled_count
+            FROM enrollments
+            WHERE section_id = ?
+              AND status = 'enrolled'
+        """
+        result = self.fetch_one(query, (section_id,))
+        return result["enrolled_count"]
+
