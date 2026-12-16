@@ -11,8 +11,7 @@ class SectionMeetingCreate(BaseSchema):
     day_of_week: int = Field(ge=1, le=7)
     starts_at: time
     ends_at: time
-    room: str | None = None
-
+    room: str | None = Field(default=None, max_length=100)
     @model_validator(mode="after")
     def validate_meeting_time(self):
         if self.starts_at >= self.ends_at:
@@ -24,7 +23,7 @@ class SectionMeetingUpdate(BaseSchema):
     day_of_week: int | None = Field(default=None, ge=1, le=7)
     starts_at: time | None = None
     ends_at: time | None = None
-    room: str | None = None
+    room: str | None = Field(default=None, max_length=100)
 
     @model_validator(mode="after")
     def validate_meeting_time(self):

@@ -1,6 +1,7 @@
+ 
+from pydantic import Field
 
 from app.schemas.base import BaseSchema
-
 
 class RoleResponse(BaseSchema):
     id: int
@@ -10,9 +11,8 @@ class RoleResponse(BaseSchema):
 
 
 class UserRoleCreate(BaseSchema):
-    user_id: int
-    role_id: int
-
+    user_id: int = Field(gt=0)
+    role_id: int = Field(gt=0)
 
 class UserRoleResponse(BaseSchema):
     user_id: int

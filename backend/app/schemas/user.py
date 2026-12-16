@@ -31,3 +31,4 @@ class UserResponse(BaseSchema):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+    roles: list[str] = Field(default_factory=list)

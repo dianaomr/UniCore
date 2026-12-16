@@ -241,3 +241,13 @@ INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, details)
 SELECT u.id, 'seed_demo_data', 'database', NULL, '{"source":"seed_v2"}'
 FROM users u WHERE u.email='admin@unicore.local'
 AND NOT EXISTS (SELECT 1 FROM audit_logs WHERE action='seed_demo_data' AND details='{"source":"seed_v2"}');
+
+
+-- Assign the Computer Science department to its manager.
+UPDATE departments
+SET manager_user_id = (
+    SELECT id
+    FROM users
+    WHERE email = 'manager@unicore.local'
+)
+WHERE code = 'CS';

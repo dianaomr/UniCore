@@ -6,10 +6,7 @@ from app.repositories.base import BaseRepository
 
 class AuditLogRepository(BaseRepository):
 
-    def get_by_id(
-        self,
-        log_id: int,
-    ) -> dict[str, Any] | None:
+    def get_by_id(self, log_id: int) -> dict[str, Any] | None:
         query = """
             SELECT
                 al.id,
@@ -55,17 +52,19 @@ class AuditLogRepository(BaseRepository):
     ) -> list[dict[str, Any]]:
         query = """
             SELECT
-                id,
-                actor_user_id,
-                action,
-                entity_type,
-                entity_id,
-                details,
-                created_at
-            FROM audit_logs
-            WHERE entity_type = ?
-              AND entity_id = ?
-            ORDER BY created_at DESC, id DESC
+                al.id,
+                al.actor_user_id,
+                al.action,
+                al.entity_type,
+                al.entity_id,
+                al.details,
+                al.created_at,
+                u.full_name AS actor_name
+            FROM audit_logs AS al
+            LEFT JOIN users AS u ON u.id = al.actor_user_id
+            WHERE al.entity_type = ?
+              AND al.entity_id = ?
+            ORDER BY al.created_at DESC, al.id DESC
         """
         return self.fetch_all(query, (entity_type, entity_id))
 
@@ -77,19 +76,51 @@ class AuditLogRepository(BaseRepository):
     ) -> list[dict[str, Any]]:
         query = """
             SELECT
-                id,
-                actor_user_id,
-                action,
-                entity_type,
-                entity_id,
-                details,
-                created_at
-            FROM audit_logs
-            WHERE actor_user_id = ?
-            ORDER BY created_at DESC, id DESC
+                al.id,
+                al.actor_user_id,
+                al.action,
+                al.entity_type,
+                al.entity_id,
+                al.details,
+                al.created_at,
+                u.full_name AS actor_name
+            FROM audit_logs AS al
+            LEFT JOIN users AS u ON u.id = al.actor_user_id
+            WHERE al.actor_user_id = ?
+            ORDER BY al.created_at DESC, al.id DESC
             LIMIT ? OFFSET ?
         """
         return self.fetch_all(
             query,
             (actor_user_id, limit, offset),
         )
+
+
+    def create(
+        self,
+        actor_user_id: int,
+        action: str,
+        entity_type: str,
+        entity_id: int,
+        details: str | None = None,
+    ) -> int:
+        cursor = self.execute(
+            """
+            INSERT INTO audit_logs (
+                actor_user_id,
+                action,
+                entity_type,
+                entity_id,
+                details
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                actor_user_id,
+                action,
+                entity_type,
+                entity_id,
+                details,
+            ),
+        )
+        return cursor.lastrowid

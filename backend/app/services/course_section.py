@@ -58,6 +58,29 @@ class CourseSectionService:
             offset=offset,
         )
 
+
+    def get_sections_by_department(
+        self,
+        department_id: int,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        if department_id < 1:
+            raise ValueError("Invalid department ID")
+
+        if limit < 1 or limit > 100:
+            raise ValueError("Limit must be between 1 and 100")
+
+        if offset < 0:
+            raise ValueError("Offset cannot be negative")
+
+        return self.repository.get_by_department(
+            department_id=department_id,
+            limit=limit,
+            offset=offset,
+        )
+
+
     def ensure_section_is_open(
         self,
         section_id: int,
@@ -83,5 +106,19 @@ class CourseSectionService:
 
         if enrolled_count >= section["capacity"]:
             raise ValueError("Course section is full")
+
+        return section
+
+    def ensure_section_belongs_to_instructor(
+        self,
+        section_id: int,
+        instructor_id: int,
+    ) -> dict[str, Any]:
+        section = self.get_section_by_id(section_id)
+
+        if section["instructor_id"] != instructor_id:
+            raise PermissionError(
+                "You do not have access to this course section"
+            )
 
         return section
