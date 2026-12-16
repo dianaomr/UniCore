@@ -57,3 +57,9 @@ class UserService:
             raise ValueError("User account is inactive")
 
         return user
+    
+    def get_user_roles(
+        self,
+        user_id: int,
+    ) -> list[str]:
+        return self.repository.get_roles_by_user_id(user_id)

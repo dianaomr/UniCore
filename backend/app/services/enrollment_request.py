@@ -1,7 +1,9 @@
 
+
 from typing import Any
 
 from app.repositories.enrollment_request import EnrollmentRequestRepository
+
 
 class EnrollmentRequestService:
 
@@ -39,6 +41,25 @@ class EnrollmentRequestService:
             offset=offset,
         )
 
+    def get_student_requests_by_department(
+        self,
+        student_id: int,
+        department_id: int,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        if student_id < 1 or department_id < 1:
+            raise ValueError("Invalid student or department ID")
+
+        self._validate_pagination(limit, offset)
+
+        return self.repository.get_by_student_and_department(
+            student_id=student_id,
+            department_id=department_id,
+            limit=limit,
+            offset=offset,
+        )
+
     def get_pending_requests(
         self,
         limit: int = 100,
@@ -47,6 +68,23 @@ class EnrollmentRequestService:
         self._validate_pagination(limit, offset)
 
         return self.repository.get_pending(
+            limit=limit,
+            offset=offset,
+        )
+
+    def get_pending_requests_by_department(
+        self,
+        department_id: int,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        if department_id < 1:
+            raise ValueError("Invalid department ID")
+
+        self._validate_pagination(limit, offset)
+
+        return self.repository.get_pending_by_department(
+            department_id=department_id,
             limit=limit,
             offset=offset,
         )

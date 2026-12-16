@@ -38,15 +38,22 @@ CREATE TABLE IF NOT EXISTS user_roles (
 );
 
 -- 2) Academic organization
+
 CREATE TABLE IF NOT EXISTS departments (
     id                  INTEGER PRIMARY KEY,
     parent_department_id INTEGER,
+    manager_user_id     INTEGER UNIQUE,
     code                TEXT NOT NULL UNIQUE,
     name_fa             TEXT NOT NULL,
     name_en             TEXT NOT NULL,
+
     FOREIGN KEY (parent_department_id)
-        REFERENCES departments(id) ON DELETE RESTRICT
+        REFERENCES departments(id) ON DELETE RESTRICT,
+
+    FOREIGN KEY (manager_user_id)
+        REFERENCES users(id) ON DELETE RESTRICT
 );
+
 
 CREATE TABLE IF NOT EXISTS programs (
     id              INTEGER PRIMARY KEY,
