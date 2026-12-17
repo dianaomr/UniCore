@@ -132,6 +132,33 @@ def get_enrollments_by_student(
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+@router.get("/me")
+def get_my_enrollments(
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    current_user: dict = Depends(get_current_user),
+    student_service: StudentService = Depends(get_student_service),
+    enrollment_service: EnrollmentService = Depends(get_enrollment_service),
+):
+    if "student" not in current_user.get("roles", []):
+        raise HTTPException(
+            status_code=403,
+            detail="Only students can access their enrollments",
+        )
+
+    try:
+        student = student_service.get_student_by_user_id(
+            current_user["id"]
+        )
+        return enrollment_service.get_student_enrollments(
+            student_id=student["id"],
+            limit=limit,
+            offset=offset,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @router.get("/section/{section_id}")
 def get_section_enrollments(
     section_id: int,
