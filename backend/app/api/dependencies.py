@@ -23,6 +23,7 @@ from app.repositories.student import StudentRepository
 from app.repositories.user import UserRepository
 from app.repositories.instructor import InstructorRepository
 from app.repositories.department import DepartmentRepository
+from app.repositories.dashboard import DashboardRepository
 
 from app.services.assessment import AssessmentService
 from app.services.attendance import AttendanceService
@@ -36,6 +37,7 @@ from app.services.student import StudentService
 from app.services.user import UserService
 from app.services.instructor import InstructorService
 from app.services.department import DepartmentService
+from app.services.dashboard import DashboardService
 
 # ==========================================
 # Repository Dependencies
@@ -109,6 +111,11 @@ def get_department_repository(
     db: sqlite3.Connection = Depends(get_db),
 ) -> DepartmentRepository:
     return DepartmentRepository(db)
+
+def get_dashboard_repository(
+    db: sqlite3.Connection = Depends(get_db),
+) -> DashboardRepository:
+    return DashboardRepository(db)
 # ==========================================
 # Service Dependencies
 # ==========================================
@@ -236,6 +243,19 @@ def get_department_service(
     repository: DepartmentRepository = Depends(get_department_repository),
 ) -> DepartmentService:
     return DepartmentService(repository)
+
+def get_dashboard_service(
+    repository: DashboardRepository = Depends(get_dashboard_repository),
+    department_service: DepartmentService = Depends(get_department_service),
+    instructor_service: InstructorService = Depends(get_instructor_service),
+    student_service: StudentService = Depends(get_student_service),
+) -> DashboardService:
+    return DashboardService(
+        repository=repository,
+        department_service=department_service,
+        instructor_service=instructor_service,
+        student_service=student_service,
+    )
 # ==========================================
 # Authentication Dependencies
 # ==========================================

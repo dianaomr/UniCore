@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -13,37 +14,10 @@ import {
   CheckCircle2,
   Bell,
 } from "lucide-react";
-
-const stats = [
-  {
-    title: "دروس ارائه‌شده",
-    value: "۲۱",
-    description: "دروس ثبت‌شده در سامانه",
-    icon: BookOpen,
-    color: "bg-blue-50 text-blue-600",
-  },
-  {
-    title: "دانشجویان",
-    value: "۱۵۰",
-    description: "دانشجویان ثبت‌شده",
-    icon: Users,
-    color: "bg-purple-50 text-purple-600",
-  },
-  {
-    title: "استادان",
-    value: "۱۲",
-    description: "اعضای هیئت علمی",
-    icon: GraduationCap,
-    color: "bg-green-50 text-green-600",
-  },
-  {
-    title: "انتخاب واحدها",
-    value: "۸۶",
-    description: "ثبت‌نام‌های انجام‌شده",
-    icon: ClipboardList,
-    color: "bg-orange-50 text-orange-600",
-  },
-];
+import {
+  getDashboardStats,
+  type DashboardResponse,
+} from "@/lib/api";
 
 const quickLinks = [
   {
@@ -85,6 +59,165 @@ const quickLinks = [
 ];
 
 export default function DashboardPage() {
+  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadDashboard() {
+      try {
+        const data = await getDashboardStats();
+
+        if (active) {
+          setDashboard(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "دریافت اطلاعات داشبورد ناموفق بود."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadDashboard();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const statDefinitions = {
+    admin: [
+      {
+        key: "courses",
+        title: "دروس فعال",
+        description: "دروس فعال ثبت‌شده در سامانه",
+        icon: BookOpen,
+        color: "bg-blue-50 text-blue-600",
+      },
+      {
+        key: "students",
+        title: "دانشجویان فعال",
+        description: "دانشجویان فعال دانشگاه",
+        icon: Users,
+        color: "bg-purple-50 text-purple-600",
+      },
+      {
+        key: "instructors",
+        title: "استادان",
+        description: "اعضای هیئت علمی",
+        icon: GraduationCap,
+        color: "bg-green-50 text-green-600",
+      },
+      {
+        key: "enrollments",
+        title: "انتخاب‌واحدهای فعال",
+        description: "ثبت‌نام‌های فعال دروس",
+        icon: ClipboardList,
+        color: "bg-orange-50 text-orange-600",
+      },
+    ],
+    department_manager: [
+      {
+        key: "courses",
+        title: "دروس فعال",
+        description: "دروس فعال گروه آموزشی",
+        icon: BookOpen,
+        color: "bg-blue-50 text-blue-600",
+      },
+      {
+        key: "students",
+        title: "دانشجویان فعال",
+        description: "دانشجویان گروه آموزشی",
+        icon: Users,
+        color: "bg-purple-50 text-purple-600",
+      },
+      {
+        key: "instructors",
+        title: "استادان",
+        description: "استادان گروه آموزشی",
+        icon: GraduationCap,
+        color: "bg-green-50 text-green-600",
+      },
+      {
+        key: "enrollments",
+        title: "انتخاب‌واحدهای فعال",
+        description: "ثبت‌نام‌های فعال گروه",
+        icon: ClipboardList,
+        color: "bg-orange-50 text-orange-600",
+      },
+    ],
+    instructor: [
+      {
+        key: "courses",
+        title: "دروس من",
+        description: "دروس ارائه‌شده توسط من",
+        icon: BookOpen,
+        color: "bg-blue-50 text-blue-600",
+      },
+      {
+        key: "students",
+        title: "دانشجویان من",
+        description: "دانشجویان کلاس‌های من",
+        icon: Users,
+        color: "bg-purple-50 text-purple-600",
+      },
+      {
+        key: "sections",
+        title: "گروه‌های درسی",
+        description: "گروه‌های ارائه‌شده توسط من",
+        icon: GraduationCap,
+        color: "bg-green-50 text-green-600",
+      },
+      {
+        key: "enrollments",
+        title: "ثبت‌نام‌های فعال",
+        description: "ثبت‌نام دانشجویان در کلاس‌های من",
+        icon: ClipboardList,
+        color: "bg-orange-50 text-orange-600",
+      },
+    ],
+    student: [
+      {
+        key: "enrollments",
+        title: "انتخاب‌واحدهای فعال",
+        description: "ثبت‌نام‌های فعال من",
+        icon: ClipboardList,
+        color: "bg-blue-50 text-blue-600",
+      },
+      {
+        key: "courses",
+        title: "دروس انتخاب‌شده",
+        description: "تعداد دروس یکتای انتخاب‌شده",
+        icon: BookOpen,
+        color: "bg-purple-50 text-purple-600",
+      },
+      {
+        key: "credits",
+        title: "مجموع واحدها",
+        description: "مجموع واحدهای انتخاب‌شده",
+        icon: GraduationCap,
+        color: "bg-green-50 text-green-600",
+      },
+    ],
+  };
+
+  const stats = dashboard
+    ? statDefinitions[dashboard.role].map((item) => ({
+        ...item,
+        value: (dashboard.stats[item.key] ?? 0).toLocaleString("fa-IR"),
+      }))
+    : [];
+
   return (
     <div className="p-5 md:p-9">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -104,37 +237,45 @@ export default function DashboardPage() {
       </div>
 
       <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
+        {loading ? (
+          <p className="text-sm text-gray-400">
+            در حال دریافت آمار داشبورد...
+          </p>
+        ) : error ? (
+          <p className="text-sm text-red-500">{error}</p>
+        ) : (
+          stats.map((stat) => {
+            const Icon = stat.icon;
 
-          return (
-            <div
-              key={stat.title}
-              className="rounded-2xl border border-[var(--border)] bg-white p-5"
-            >
-              <div className="flex items-center justify-between">
-                <div className={`rounded-xl p-3 ${stat.color}`}>
-                  <Icon size={22} />
+            return (
+              <div
+                key={stat.title}
+                className="rounded-2xl border border-[var(--border)] bg-white p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className={`rounded-xl p-3 ${stat.color}`}>
+                    <Icon size={22} />
+                  </div>
+                  <span className="text-xs text-gray-400">
+                    آمار سامانه
+                  </span>
                 </div>
-                <span className="text-xs text-gray-400">
-                  آمار سامانه
-                </span>
+
+                <p className="mt-5 text-3xl font-bold text-[#172033]">
+                  {stat.value}
+                </p>
+
+                <h2 className="mt-2 text-sm font-medium text-gray-600">
+                  {stat.title}
+                </h2>
+
+                <p className="mt-1 text-xs text-gray-400">
+                  {stat.description}
+                </p>
               </div>
-
-              <p className="mt-5 text-3xl font-bold text-[#172033]">
-                {stat.value}
-              </p>
-
-              <h2 className="mt-2 text-sm font-medium text-gray-600">
-                {stat.title}
-              </h2>
-
-              <p className="mt-1 text-xs text-gray-400">
-                {stat.description}
-              </p>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </section>
 
       <section className="mb-8 rounded-2xl border border-[var(--border)] bg-white p-5 md:p-6">

@@ -64,6 +64,13 @@ export interface CourseEligibility {
   [key: string]: unknown;
 }
 
+
+export interface DashboardResponse {
+  role: "admin" | "department_manager" | "instructor" | "student";
+  stats: Record<string, number>;
+}
+
+
 interface LoginResponse {
   access_token: string;
   token_type: string;
@@ -207,6 +214,19 @@ export async function checkCourseEligibility(
     throw new Error(
       data?.detail || "بررسی پیش‌نیازهای درس انجام نشد.",
     );
+  }
+
+  return response.json();
+}
+
+export async function getDashboardStats(): Promise<DashboardResponse> {
+  const response = await fetch(`${API_URL}/dashboard/stats`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("دریافت آمار داشبورد با مشکل مواجه شد.");
   }
 
   return response.json();
