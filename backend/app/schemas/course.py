@@ -30,11 +30,12 @@ class CourseUpdate(BaseSchema):
 class CourseResponse(BaseSchema):
     id: int
     department_id: int
+    department_name: str
     course_code: str
     title_fa: str
     title_en: str
     credits: int
     pass_mark: float
-    description_fa: str | None
-    description_en: str | None
+    description_fa: str | None = None
+    description_en: str | None = None
     is_active: bool
