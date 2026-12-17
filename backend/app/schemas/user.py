@@ -24,7 +24,7 @@ class UserUpdate(BaseSchema):
 
 class UserResponse(BaseSchema):
     id: int
-    email: EmailStr
+    email: str
     full_name: str
     phone: str | None
     preferred_locale: UserLocale
