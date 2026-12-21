@@ -60,8 +60,7 @@ export default function DashboardLayout({
 
   return (
     <main className="min-h-screen md:flex">
-      <Sidebar />
-
+      <Sidebar user={user} />
       <section className="min-w-0 flex-1">
         <Header user={user} onLogout={handleLogout} />
         {children}
