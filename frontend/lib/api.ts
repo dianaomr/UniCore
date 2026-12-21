@@ -16,6 +16,18 @@ export interface User {
   roles: string[];
 }
 
+export interface Student {
+  id: number;
+  user_id: number;
+  program_id: number;
+  department_id: number;
+  student_number: string;
+  entry_year: number;
+  status: string;
+  full_name: string;
+  email: string;
+}
+
 export interface Course {
   id: number;
   department_id: number;
@@ -185,6 +197,22 @@ export async function getCourses(): Promise<Course[]> {
 
   if (!response.ok) {
     throw new Error("دریافت فهرست دروس با مشکل مواجه شد.");
+  }
+
+  return response.json();
+}
+
+export async function getStudents(): Promise<Student[]> {
+  const response = await fetch(`${API_URL}/students?limit=100`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(
+      data?.detail || "دریافت فهرست دانشجویان با مشکل مواجه شد.",
+    );
   }
 
   return response.json();
