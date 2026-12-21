@@ -328,6 +328,151 @@ BEGIN
     END;
 END;
 
+
+    CREATE TRIGGER IF NOT EXISTS trg_enrollment_unique_course_title_insert
+    BEFORE INSERT ON enrollments
+    WHEN NEW.status IN ('enrolled', 'completed')
+    BEGIN
+        SELECT CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM enrollments AS e
+                JOIN course_sections AS existing_section
+                    ON existing_section.id = e.section_id
+                JOIN courses AS existing_course
+                    ON existing_course.id = existing_section.course_id
+                JOIN course_sections AS target_section
+                    ON target_section.id = NEW.section_id
+                JOIN courses AS target_course
+                    ON target_course.id = target_section.course_id
+                WHERE e.student_id = NEW.student_id
+                  AND e.status IN ('enrolled', 'completed')
+
+                  AND
+        REPLACE(
+            REPLACE(
+                REPLACE(
+                    REPLACE(
+                        REPLACE(
+                            REPLACE(
+                                REPLACE(
+                                    REPLACE(existing_course.title_fa, 'ي', 'ی'),
+                                    'ك', 'ک'
+                                ),
+                                char(32), ''
+                            ),
+                            char(160), ''
+                        ),
+                        char(8204), ''
+                    ),
+                    char(9), ''
+                ),
+                char(10), ''
+            ),
+            char(13), ''
+        )
+     =
+        REPLACE(
+            REPLACE(
+                REPLACE(
+                    REPLACE(
+                        REPLACE(
+                            REPLACE(
+                                REPLACE(
+                                    REPLACE(target_course.title_fa, 'ي', 'ی'),
+                                    'ك', 'ک'
+                                ),
+                                char(32), ''
+                            ),
+                            char(160), ''
+                        ),
+                        char(8204), ''
+                    ),
+                    char(9), ''
+                ),
+                char(10), ''
+            ),
+            char(13), ''
+        )
+
+            )
+            THEN RAISE(ABORT, 'DUPLICATE_COURSE_TITLE')
+        END;
+    END
+
+
+    CREATE TRIGGER IF NOT EXISTS trg_enrollment_unique_course_title_update
+    BEFORE UPDATE OF status, section_id, student_id ON enrollments
+    WHEN NEW.status IN ('enrolled', 'completed')
+    BEGIN
+        SELECT CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM enrollments AS e
+                JOIN course_sections AS existing_section
+                    ON existing_section.id = e.section_id
+                JOIN courses AS existing_course
+                    ON existing_course.id = existing_section.course_id
+                JOIN course_sections AS target_section
+                    ON target_section.id = NEW.section_id
+                JOIN courses AS target_course
+                    ON target_course.id = target_section.course_id
+                WHERE e.student_id = NEW.student_id
+                  AND e.status IN ('enrolled', 'completed')
+                  AND e.id <> OLD.id
+                  AND
+        REPLACE(
+            REPLACE(
+                REPLACE(
+                    REPLACE(
+                        REPLACE(
+                            REPLACE(
+                                REPLACE(
+                                    REPLACE(existing_course.title_fa, 'ي', 'ی'),
+                                    'ك', 'ک'
+                                ),
+                                char(32), ''
+                            ),
+                            char(160), ''
+                        ),
+                        char(8204), ''
+                    ),
+                    char(9), ''
+                ),
+                char(10), ''
+            ),
+            char(13), ''
+        )
+     =
+        REPLACE(
+            REPLACE(
+                REPLACE(
+                    REPLACE(
+                        REPLACE(
+                            REPLACE(
+                                REPLACE(
+                                    REPLACE(target_course.title_fa, 'ي', 'ی'),
+                                    'ك', 'ک'
+                                ),
+                                char(32), ''
+                            ),
+                            char(160), ''
+                        ),
+                        char(8204), ''
+                    ),
+                    char(9), ''
+                ),
+                char(10), ''
+            ),
+            char(13), ''
+        )
+
+            )
+            THEN RAISE(ABORT, 'DUPLICATE_COURSE_TITLE')
+        END;
+    END
+
+
 -- 9) Indexes for common lookups and joins
 CREATE INDEX IF NOT EXISTS ix_students_program ON students(program_id);
 CREATE INDEX IF NOT EXISTS ix_instructors_department ON instructors(department_id);
