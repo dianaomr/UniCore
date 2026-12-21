@@ -60,6 +60,36 @@ export interface Enrollment {
   term_code: string;
 }
 
+
+export interface ScheduleMeeting {
+  enrollment_id: number;
+  student_id: number;
+  section_id: number;
+  enrollment_status: string;
+  course_code: string;
+  course_title: string;
+  section_code: string;
+  term_code: string;
+  meeting_id: number;
+  day_of_week: number;
+  starts_at: string;
+  ends_at: string;
+  room: string | null;
+}
+
+
+export interface AttendanceRecord {
+  id: number;
+  session_id: number;
+  student_id: number;
+  status: "present" | "absent" | "late" | "excused";
+  note: string | null;
+  session_date: string;
+  topic: string | null;
+  course_code: string;
+  course_title: string;
+}
+
 export interface CourseEligibility {
   [key: string]: unknown;
 }
@@ -176,6 +206,35 @@ export async function getMyEnrollments(): Promise<Enrollment[]> {
 
   return response.json();
 }
+
+
+export async function getMySchedule(): Promise<ScheduleMeeting[]> {
+  const response = await fetch(`${API_URL}/enrollments/me/schedule`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("دریافت برنامه هفتگی با مشکل مواجه شد.");
+  }
+
+  return response.json();
+}
+
+
+export async function getMyAttendance(): Promise<AttendanceRecord[]> {
+  const response = await fetch(`${API_URL}/attendance/me?limit=100`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("دریافت سوابق حضور و غیاب با مشکل مواجه شد.");
+  }
+
+  return response.json();
+}
+
 
 export async function registerForSection(
   sectionId: number,

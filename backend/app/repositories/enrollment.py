@@ -292,3 +292,36 @@ class EnrollmentRepository(BaseRepository):
             query,
             (student_id, course_id, term_id),
         ) is not None
+    
+    def get_student_schedule(
+        self,
+        student_id: int,
+    ) -> list[dict[str, Any]]:
+        query = """
+            SELECT
+                e.id AS enrollment_id,
+                e.student_id,
+                e.section_id,
+                e.status AS enrollment_status,
+                c.course_code,
+                c.title_fa AS course_title,
+                cs.section_code,
+                t.code AS term_code,
+                sm.id AS meeting_id,
+                sm.day_of_week,
+                sm.starts_at,
+                sm.ends_at,
+                sm.room
+            FROM enrollments AS e
+            JOIN course_sections AS cs ON cs.id = e.section_id
+            JOIN courses AS c ON c.id = cs.course_id
+            JOIN academic_terms AS t ON t.id = cs.term_id
+            JOIN section_meetings AS sm ON sm.section_id = cs.id
+            WHERE e.student_id = ?
+              AND e.status = 'enrolled'
+            ORDER BY
+                sm.day_of_week,
+                sm.starts_at,
+                c.course_code
+        """
+        return self.fetch_all(query, (student_id,))

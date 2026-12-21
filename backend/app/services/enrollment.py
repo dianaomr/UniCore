@@ -238,3 +238,13 @@ class EnrollmentService:
             raise ValueError("Limit must be between 1 and 100")
         if offset < 0:
             raise ValueError("Offset cannot be negative")
+
+
+    def get_student_schedule(
+        self,
+        student_id: int,
+    ) -> list[dict[str, Any]]:
+        if student_id < 1:
+            raise ValueError("Invalid student ID")
+
+        return self.repository.get_student_schedule(student_id)

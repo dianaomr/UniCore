@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BookOpen,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   GraduationCap,
   LayoutDashboard,
@@ -18,6 +19,7 @@ const navigation = [
   { label: "دروس", href: "/dashboard/courses", icon: BookOpen },
   { label: "انتخاب واحد", href: "/dashboard/enrollments", icon: ClipboardList },
   { label: "برنامه هفتگی", href: "/dashboard/schedule", icon: CalendarDays },
+  { label: "حضور و غیاب", href: "/dashboard/attendance", icon: ClipboardCheck },
   { label: "دانشجویان", href: "/dashboard/students", icon: Users },
   { label: "اساتید", href: "/dashboard/instructors", icon: GraduationCap },
 ];
