@@ -6,6 +6,7 @@ from app.api.dependencies import (
     get_course_service,
     get_current_user,
     get_department_service,
+    get_instructor_service,
 )
 from app.services.course_section import CourseSectionService
 from app.services.course import CourseService
@@ -80,6 +81,39 @@ def get_course_sections(
         )
 
     return service.get_all_sections(
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/me")
+def get_my_course_sections(
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    current_user: dict = Depends(get_current_user),
+    instructor_service=Depends(get_instructor_service),
+    section_service: CourseSectionService = Depends(
+        get_course_section_service
+    ),
+):
+    if "instructor" not in current_user.get("roles", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only instructors can access their course sections",
+        )
+
+    instructor = instructor_service.get_instructor_by_user_id(
+        current_user["id"]
+    )
+
+    if not instructor:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Instructor profile not found",
+        )
+
+    return section_service.get_sections_by_instructor(
+        instructor_id=instructor["id"],
         limit=limit,
         offset=offset,
     )

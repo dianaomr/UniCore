@@ -127,3 +127,37 @@ class CourseSectionRepository(BaseRepository):
             query,
             (department_id, limit, offset),
         )
+
+    def get_by_instructor(
+        self,
+        instructor_id: int,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        query = """
+            SELECT
+                cs.id,
+                cs.course_id,
+                cs.term_id,
+                cs.instructor_id,
+                cs.section_code,
+                cs.capacity,
+                cs.delivery_mode,
+                cs.location,
+                cs.status,
+                c.course_code,
+                c.title_fa AS course_title,
+                t.code AS term_code,
+                i.employee_number
+            FROM course_sections AS cs
+            JOIN courses AS c ON c.id = cs.course_id
+            JOIN academic_terms AS t ON t.id = cs.term_id
+            LEFT JOIN instructors AS i ON i.id = cs.instructor_id
+            WHERE cs.instructor_id = ?
+            ORDER BY t.starts_on DESC, c.course_code, cs.section_code
+            LIMIT ? OFFSET ?
+        """
+        return self.fetch_all(
+            query,
+            (instructor_id, limit, offset),
+        )

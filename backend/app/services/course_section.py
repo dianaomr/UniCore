@@ -80,6 +80,24 @@ class CourseSectionService:
             offset=offset,
         )
 
+    def get_sections_by_instructor(
+        self,
+        instructor_id: int,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        if instructor_id < 1:
+            raise ValueError("Invalid instructor ID")
+        if limit < 1 or limit > 100:
+            raise ValueError("Limit must be between 1 and 100")
+        if offset < 0:
+            raise ValueError("Offset cannot be negative")
+
+        return self.repository.get_by_instructor(
+            instructor_id=instructor_id,
+            limit=limit,
+            offset=offset,
+        )
 
     def ensure_section_is_open(
         self,
