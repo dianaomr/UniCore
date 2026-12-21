@@ -122,6 +122,21 @@ export interface AttendanceRecord {
   course_title: string;
 }
 
+export interface AttendanceSession {
+  id: number;
+  section_id: number;
+  session_date: string;
+  topic: string | null;
+}
+
+export interface AttendanceSessionRecord {
+  id: number;
+  session_id: number;
+  student_id: number;
+  status: "present" | "absent" | "late" | "excused";
+  note: string | null;
+}
+
 export interface CourseEligibility {
   [key: string]: unknown;
 }
@@ -268,6 +283,131 @@ export async function getMyCourseSections(): Promise<CourseSection[]> {
     const data = await response.json().catch(() => null);
     throw new Error(
       data?.detail || "دریافت گروه‌های درسی استاد با مشکل مواجه شد.",
+    );
+  }
+
+  return response.json();
+}
+
+function getJsonAuthHeaders(): Headers {
+  const headers = new Headers(getAuthHeaders());
+  headers.set("Content-Type", "application/json");
+  return headers;
+}
+
+async function getApiError(response: Response, fallback: string): Promise<string> {
+  const data = await response.json().catch(() => null);
+  return data?.detail || fallback;
+}
+
+export async function getSectionEnrollments(
+  sectionId: number,
+): Promise<SectionStudent[]> {
+  const response = await fetch(
+    `${API_URL}/enrollments/section/${sectionId}?limit=100`,
+    { headers: getAuthHeaders(), cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, "دریافت دانشجویان کلاس ناموفق بود."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function getAttendanceSessions(
+  sectionId: number,
+): Promise<AttendanceSession[]> {
+  const response = await fetch(
+    `${API_URL}/attendance/sections/${sectionId}/sessions`,
+    { headers: getAuthHeaders(), cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, "دریافت جلسات حضور و غیاب ناموفق بود."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function createAttendanceSession(payload: {
+  section_id: number;
+  session_date: string;
+  topic?: string;
+}): Promise<AttendanceSession> {
+  const response = await fetch(`${API_URL}/attendance/sessions`, {
+    method: "POST",
+    headers: getJsonAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, "ایجاد جلسه حضور و غیاب ناموفق بود."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function getAttendanceSessionRecords(
+  sessionId: number,
+): Promise<AttendanceSessionRecord[]> {
+  const response = await fetch(
+    `${API_URL}/attendance/sessions/${sessionId}/records`,
+    { headers: getAuthHeaders(), cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, "دریافت سوابق جلسه ناموفق بود."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function createAttendanceRecord(payload: {
+  session_id: number;
+  student_id: number;
+  status: AttendanceSessionRecord["status"];
+  note?: string;
+}): Promise<AttendanceSessionRecord> {
+  const response = await fetch(`${API_URL}/attendance/records`, {
+    method: "POST",
+    headers: getJsonAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, "ثبت حضور و غیاب ناموفق بود."),
+    );
+  }
+
+  return response.json();
+}
+
+export async function updateAttendanceRecord(
+  recordId: number,
+  payload: {
+    status: AttendanceSessionRecord["status"];
+    note?: string;
+  },
+): Promise<AttendanceSessionRecord> {
+  const response = await fetch(`${API_URL}/attendance/records/${recordId}`, {
+    method: "PATCH",
+    headers: getJsonAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, "ویرایش حضور و غیاب ناموفق بود."),
     );
   }
 

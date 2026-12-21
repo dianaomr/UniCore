@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from datetime import date
 from typing import Any
@@ -67,10 +68,10 @@ class AttendanceService:
                 action="attendance_session_created",
                 entity_type="attendance_session",
                 entity_id=session_id,
-                details={
+                details=json.dumps({
                     "section_id": section_id,
                     "session_date": session_date.isoformat(),
-                },
+                }, ensure_ascii=False),
             )
 
             self.connection.commit()
@@ -132,11 +133,11 @@ class AttendanceService:
                 action="attendance_record_created",
                 entity_type="attendance_record",
                 entity_id=record_id,
-                details={
+                details=json.dumps({
                     "session_id": session_id,
                     "student_id": student_id,
                     "status": status,
-                },
+                }, ensure_ascii=False),
             )
 
             self.connection.commit()
@@ -205,11 +206,11 @@ class AttendanceService:
                 action="attendance_record_updated",
                 entity_type="attendance_record",
                 entity_id=record_id,
-                details={
+                details=json.dumps({
                     "session_id": record["session_id"],
                     "student_id": record["student_id"],
                     "updated_fields": list(updates.keys()),
-                },
+                }, ensure_ascii=False),
             )
 
             self.connection.commit()
