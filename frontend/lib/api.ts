@@ -28,6 +28,17 @@ export interface Student {
   email: string;
 }
 
+export interface Instructor {
+  id: number;
+  user_id: number;
+  department_id: number;
+  employee_number: string;
+  academic_rank: string | null;
+  hired_at: string | null;
+  full_name: string;
+  email: string;
+}
+
 export interface Course {
   id: number;
   department_id: number;
@@ -212,6 +223,22 @@ export async function getStudents(): Promise<Student[]> {
     const data = await response.json().catch(() => null);
     throw new Error(
       data?.detail || "دریافت فهرست دانشجویان با مشکل مواجه شد.",
+    );
+  }
+
+  return response.json();
+}
+
+export async function getInstructors(): Promise<Instructor[]> {
+  const response = await fetch(`${API_URL}/instructors?limit=100`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(
+      data?.detail || "دریافت فهرست استادان با مشکل مواجه شد.",
     );
   }
 
