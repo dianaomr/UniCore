@@ -15,6 +15,7 @@ from app.api.routers.attendance import router as attendance_router
 from app.api.routers.audit_logs import router as audit_logs_router
 from app.api.routers.users import router as users_router
 from app.api.routers.dashboard import router as dashboard_router
+from app.api.routers.instructors import router as instructors_router
 
 api_router = APIRouter()
 
@@ -31,3 +32,4 @@ api_router.include_router(attendance_router)
 api_router.include_router(audit_logs_router)
 api_router.include_router(users_router)
 api_router.include_router(dashboard_router)
+api_router.include_router(instructors_router)
