@@ -337,6 +337,27 @@ export async function registerForSection(
   return response.json();
 }
 
+export async function dropMyEnrollment(
+  enrollmentId: number
+): Promise<Enrollment> {
+  const response = await fetch(
+    `${API_URL}/enrollments/me/${enrollmentId}/drop`,
+    {
+      method: "POST",
+      headers: getAuthHeaders(),
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(
+      error?.detail || "حذف درس با مشکل مواجه شد."
+    );
+  }
+
+  return response.json();
+}
+
 export async function checkCourseEligibility(
   courseId: number,
 ): Promise<CourseEligibility> {

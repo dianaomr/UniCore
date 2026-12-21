@@ -1,5 +1,4 @@
 
-
 import json
 import sqlite3
 from typing import Any
@@ -169,12 +168,14 @@ class EnrollmentService:
             if existing and existing["status"] in ("enrolled", "completed"):
                 raise ValueError("Student is already enrolled in this section")
 
-            if self.repository.exists_for_course_in_term(
+            if self.repository.exists_for_course_title(
                 student_id,
-                section["course_id"],
-                section["term_id"],
+                section_id,
             ):
-                raise ValueError("Student is already enrolled in this course for this term")
+                raise ValueError(
+                    "Student already has an active or completed course "
+                    "with the same title"
+                )
 
             prerequisites = self.course_repository.get_prerequisite_eligibility(
                 section["course_id"],
@@ -239,7 +240,6 @@ class EnrollmentService:
         if offset < 0:
             raise ValueError("Offset cannot be negative")
 
-
     def get_student_schedule(
         self,
         student_id: int,
@@ -248,3 +248,59 @@ class EnrollmentService:
             raise ValueError("Invalid student ID")
 
         return self.repository.get_student_schedule(student_id)
+
+    def drop_student_enrollment(
+        self,
+        enrollment_id: int,
+        student_id: int,
+        actor_user_id: int,
+    ) -> dict[str, Any]:
+        if enrollment_id < 1 or student_id < 1 or actor_user_id < 1:
+            raise ValueError("Invalid enrollment information")
+
+        connection = self.repository.connection
+
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+
+            enrollment = self.repository.get_by_id(enrollment_id)
+
+            if enrollment is None:
+                raise ValueError("Enrollment not found")
+
+            if enrollment["student_id"] != student_id:
+                raise ValueError("You can only drop your own enrollment")
+
+            if enrollment["status"] != "enrolled":
+                raise ValueError("Only active enrollments can be dropped")
+
+            if not self.repository.drop_for_student(
+                enrollment_id,
+                student_id,
+            ):
+                raise ValueError("Enrollment could not be dropped")
+
+            self.audit_repository.create(
+                actor_user_id=actor_user_id,
+                action="enrollment_dropped",
+                entity_type="enrollment",
+                entity_id=enrollment_id,
+                details=json.dumps({
+                    "student_id": student_id,
+                    "section_id": enrollment["section_id"],
+                    "course_code": enrollment["course_code"],
+                }),
+            )
+
+            connection.commit()
+
+            updated_enrollment = self.repository.get_by_id(enrollment_id)
+
+            if updated_enrollment is None:
+                raise RuntimeError("Updated enrollment could not be retrieved")
+
+            return updated_enrollment
+
+        except Exception:
+            connection.rollback()
+            raise

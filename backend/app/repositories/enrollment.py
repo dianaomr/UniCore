@@ -66,7 +66,6 @@ class EnrollmentRepository(BaseRepository):
         """
         return self.fetch_all(query, (student_id, limit, offset))
 
-
     def get_by_student_and_department(
         self,
         student_id: int,
@@ -109,7 +108,6 @@ class EnrollmentRepository(BaseRepository):
                 offset,
             ),
         )
-
 
     def get_by_department(
         self,
@@ -252,7 +250,6 @@ class EnrollmentRepository(BaseRepository):
         """
         result = self.fetch_one(query, (section_id,))
         return result["enrolled_count"]
-    
 
     def create(
         self,
@@ -272,27 +269,63 @@ class EnrollmentRepository(BaseRepository):
         )
         return cursor.lastrowid
 
-    def exists_for_course_in_term(
+    def exists_for_course_title(
         self,
         student_id: int,
-        course_id: int,
-        term_id: int,
+        section_id: int,
     ) -> bool:
-        query = """
+        def normalize_sql(column: str) -> str:
+            return f"""
+                REPLACE(
+                    REPLACE(
+                        REPLACE(
+                            REPLACE(
+                                REPLACE(
+                                    REPLACE(
+                                        REPLACE(
+                                            REPLACE(
+                                                {column},
+                                                'ي', 'ی'
+                                            ),
+                                            'ك', 'ک'
+                                        ),
+                                        char(32), ''
+                                    ),
+                                    char(160), ''
+                                ),
+                                char(8204), ''
+                            ),
+                            char(9), ''
+                        ),
+                        char(10), ''
+                    ),
+                    char(13), ''
+                )
+            """
+
+        query = f"""
             SELECT 1
-            FROM enrollments e
-            JOIN course_sections cs ON cs.id = e.section_id
+            FROM enrollments AS e
+            JOIN course_sections AS existing_section
+                ON existing_section.id = e.section_id
+            JOIN courses AS existing_course
+                ON existing_course.id = existing_section.course_id
+            JOIN course_sections AS target_section
+                ON target_section.id = ?
+            JOIN courses AS target_course
+                ON target_course.id = target_section.course_id
             WHERE e.student_id = ?
-              AND cs.course_id = ?
-              AND cs.term_id = ?
               AND e.status IN ('enrolled', 'completed')
+              AND {normalize_sql("existing_course.title_fa")}
+                  = {normalize_sql("target_course.title_fa")}
             LIMIT 1
         """
+
         return self.fetch_one(
             query,
-            (student_id, course_id, term_id),
+            (section_id, student_id),
         ) is not None
-    
+
     def get_student_schedule(
         self,
         student_id: int,
@@ -325,3 +358,20 @@ class EnrollmentRepository(BaseRepository):
                 c.course_code
         """
         return self.fetch_all(query, (student_id,))
+
+    def drop_for_student(
+        self,
+        enrollment_id: int,
+        student_id: int,
+    ) -> bool:
+        cursor = self.execute(
+            """
+            UPDATE enrollments
+            SET status = 'dropped'
+            WHERE id = ?
+              AND student_id = ?
+              AND status = 'enrolled'
+            """,
+            (enrollment_id, student_id),
+        )
+        return cursor.rowcount == 1

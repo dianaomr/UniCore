@@ -331,6 +331,29 @@ def get_student_section_enrollment(
 
     return enrollment
 
+@router.post("/me/{enrollment_id}/drop")
+def drop_my_enrollment(
+    enrollment_id: int,
+    current_user: dict = Depends(get_current_user),
+    student_service: StudentService = Depends(get_student_service),
+    enrollment_service: EnrollmentService = Depends(get_enrollment_service),
+):
+    if "student" not in current_user.get("roles", []):
+        raise HTTPException(
+            status_code=403,
+            detail="Only students can drop their own enrollments",
+        )
+
+    try:
+        student = student_service.get_student_by_user_id(current_user["id"])
+
+        return enrollment_service.drop_student_enrollment(
+            enrollment_id=enrollment_id,
+            student_id=student["id"],
+            actor_user_id=current_user["id"],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 @router.get("/{enrollment_id}")
 def get_enrollment(

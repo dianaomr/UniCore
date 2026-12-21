@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -22,6 +21,7 @@ import {
   getMyEnrollments,
   checkCourseEligibility,
   registerForSection,
+  dropMyEnrollment,
 } from "@/lib/api";
 
 interface Prerequisite {
@@ -55,6 +55,9 @@ export default function EnrollmentsPage() {
   const [success, setSuccess] = useState("");
   const [checkingCourse, setCheckingCourse] = useState<number | null>(null);
   const [registeringSection, setRegisteringSection] = useState<number | null>(
+    null,
+  );
+  const [droppingEnrollment, setDroppingEnrollment] = useState<number | null>(
     null,
   );
   const [reload, setReload] = useState(0);
@@ -194,6 +197,38 @@ export default function EnrollmentsPage() {
       );
     } finally {
       setRegisteringSection(null);
+    }
+  }
+
+  async function handleDrop(enrollment: Enrollment) {
+    if (enrollment.status !== "enrolled") return;
+
+    const confirmed = window.confirm(
+      `آیا از حذف درس ${enrollment.course_title} مطمئن هستید؟`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionError("");
+      setSuccess("");
+      setDroppingEnrollment(enrollment.id);
+
+      const updatedEnrollment = await dropMyEnrollment(enrollment.id);
+
+      setEnrollments((current) =>
+        current.map((item) =>
+          item.id === enrollment.id ? updatedEnrollment : item,
+        ),
+      );
+
+      setSuccess(`درس ${enrollment.course_title} با موفقیت حذف شد.`);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "حذف درس ناموفق بود.",
+      );
+    } finally {
+      setDroppingEnrollment(null);
     }
   }
 
@@ -357,16 +392,12 @@ export default function EnrollmentsPage() {
                       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-500">
                         <span>ترم: {section.term_code}</span>
                         <span>ظرفیت: {section.capacity} نفر</span>
-                        <span>
-                          شیوه ارائه: {section.delivery_mode}
-                        </span>
+                        <span>شیوه ارائه: {section.delivery_mode}</span>
                         {section.location && (
                           <span>محل برگزاری: {section.location}</span>
                         )}
                         {section.employee_number && (
-                          <span>
-                            شماره استاد: {section.employee_number}
-                          </span>
+                          <span>شماره استاد: {section.employee_number}</span>
                         )}
                       </div>
                     </div>
@@ -485,7 +516,7 @@ export default function EnrollmentsPage() {
           <div>
             <h2 className="font-bold">دروس اخذشده من</h2>
             <p className="mt-1 text-xs text-gray-400">
-              فهرست ثبت‌نام‌های فعلی شما
+              فهرست ثبت‌نام‌های فعلی و سوابق حذف دروس شما
             </p>
           </div>
         </div>
@@ -500,7 +531,7 @@ export default function EnrollmentsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] text-right text-sm">
+            <table className="w-full min-w-[760px] text-right text-sm">
               <thead className="bg-gray-50 text-gray-500">
                 <tr>
                   <th className="px-5 py-4 font-medium">کد درس</th>
@@ -508,8 +539,10 @@ export default function EnrollmentsPage() {
                   <th className="px-5 py-4 font-medium">گروه</th>
                   <th className="px-5 py-4 font-medium">ترم</th>
                   <th className="px-5 py-4 font-medium">وضعیت</th>
+                  <th className="px-5 py-4 font-medium">عملیات</th>
                 </tr>
               </thead>
+
               <tbody>
                 {enrollments.map((enrollment) => (
                   <tr
@@ -519,15 +552,50 @@ export default function EnrollmentsPage() {
                     <td className="px-5 py-4 font-medium text-[#3659d9]">
                       {enrollment.course_code}
                     </td>
+
                     <td className="px-5 py-4">{enrollment.course_title}</td>
+
                     <td className="px-5 py-4">{enrollment.section_code}</td>
+
                     <td className="px-5 py-4">{enrollment.term_code}</td>
+
                     <td className="px-5 py-4">
-                      <span className="rounded-lg bg-green-50 px-3 py-1.5 text-xs text-green-700">
+                      <span
+                        className={`rounded-lg px-3 py-1.5 text-xs ${
+                          enrollment.status === "enrolled"
+                            ? "bg-green-50 text-green-700"
+                            : enrollment.status === "dropped"
+                              ? "bg-gray-100 text-gray-600"
+                              : "bg-blue-50 text-blue-700"
+                        }`}
+                      >
                         {enrollment.status === "enrolled"
                           ? "اخذ شده"
-                          : enrollment.status}
+                          : enrollment.status === "dropped"
+                            ? "حذف شده"
+                            : enrollment.status === "completed"
+                              ? "تکمیل شده"
+                              : enrollment.status === "withdrawn"
+                                ? "انصراف داده شده"
+                                : enrollment.status}
                       </span>
+                    </td>
+
+                    <td className="px-5 py-4">
+                      {enrollment.status === "enrolled" ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDrop(enrollment)}
+                          disabled={droppingEnrollment === enrollment.id}
+                          className="rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {droppingEnrollment === enrollment.id
+                            ? "در حال حذف..."
+                            : "حذف درس"}
+                        </button>
+                      ) : (
+                        <span className="text-sm text-gray-400">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}
