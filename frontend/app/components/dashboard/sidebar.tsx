@@ -20,6 +20,7 @@ const navigation = [
   { label: "انتخاب واحد", href: "/dashboard/enrollments", icon: ClipboardList },
   { label: "برنامه هفتگی", href: "/dashboard/schedule", icon: CalendarDays },
   { label: "حضور و غیاب", href: "/dashboard/attendance", icon: ClipboardCheck },
+    { label: "کلاس‌های من", href: "/dashboard/teaching", icon: BookOpen },
   { label: "دانشجویان", href: "/dashboard/students", icon: Users },
   { label: "اساتید", href: "/dashboard/instructors", icon: GraduationCap },
 ];

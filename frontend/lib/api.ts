@@ -60,6 +60,15 @@ export interface Enrollment {
   term_code: string;
 }
 
+export interface SectionStudent {
+  id: number;
+  student_id: number;
+  section_id: number;
+  enrolled_at: string;
+  status: string;
+  student_number: string;
+  student_name: string;
+}
 
 export interface ScheduleMeeting {
   enrollment_id: number;
@@ -189,6 +198,22 @@ export async function getCourseSections(): Promise<CourseSection[]> {
 
   if (!response.ok) {
     throw new Error("دریافت گروه‌های درسی با مشکل مواجه شد.");
+  }
+
+  return response.json();
+}
+
+export async function getMyCourseSections(): Promise<CourseSection[]> {
+  const response = await fetch(`${API_URL}/course-sections/me?limit=100`, {
+    headers: getAuthHeaders(),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(
+      data?.detail || "دریافت گروه‌های درسی استاد با مشکل مواجه شد.",
+    );
   }
 
   return response.json();
